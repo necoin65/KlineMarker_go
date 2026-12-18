@@ -80,7 +80,7 @@ func (r *RateLimiter) Allow(ip string, max int) bool {
 	return true
 }
 
-// Cleanup 删除所有时间戳已过期的 IP key，防止内存无限增长
+
 func (r *RateLimiter) Cleanup() {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -155,7 +155,7 @@ func toCleanString(v interface{}) string {
 	}
 }
 
-// getRealIP 支持反向代理：若 RemoteAddr 是回环地址，则尝试读取 X-Forwarded-For / X-Real-IP
+
 func getRealIP(r *http.Request) string {
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {
@@ -165,7 +165,7 @@ func getRealIP(r *http.Request) string {
 	if ip == nil || !ip.IsLoopback() {
 		return host
 	}
-	// 回环地址，尝试代理头
+
 	if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
 		parts := strings.Split(xff, ",")
 		if real := strings.TrimSpace(parts[0]); real != "" {
@@ -230,7 +230,7 @@ func (s *AppState) klineHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	defer resp.Body.Close()
 
-	// 限制响应体最大 4 MiB
+
 	limited := io.LimitReader(resp.Body, 4<<20)
 	body, err := io.ReadAll(limited)
 	if err != nil {
@@ -238,7 +238,7 @@ func (s *AppState) klineHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "upstream read failed", http.StatusBadGateway)
 		return
 	}
-	// 检查是否被截断
+
 	if len(body) == 4<<20 {
 		var extra [1]byte
 		if n, _ := resp.Body.Read(extra[:]); n > 0 {
